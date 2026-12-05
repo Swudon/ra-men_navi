@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>店舗詳細｜ラーメンナビ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.block{margin-bottom:44px}
+.block h2{font-size:22px;margin:0 0 16px;padding-left:12px;border-left:4px solid var(--red)}
+
+/* タブ */
+.tabs{display:flex;gap:8px;margin:24px 0 28px}
+.tab{flex:1;padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:15px;cursor:pointer}
+.tab.active{background:var(--red);color:#fff;border-color:var(--red);font-weight:bold}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.tab-panel > h2{font-size:20px;margin:0 0 16px}
+
+/* 写真 */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{position:relative;background:#22180f;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:220px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin:0}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;bottom:0;right:0;padding:6px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:12px;color:#fff}
+.ph.main{grid-column:1/-1;height:340px}
+
+/* 表 */
+.info{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.info th,.info td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+.info th{width:30%;color:var(--muted);font-weight:normal;background:#161110}
+.info tr:last-child th,.info tr:last-child td{border-bottom:0}
+.info .note{display:block;font-size:12px;color:var(--muted)}
+
+/* 地図 */
+.map{height:auto;aspect-ratio:16/10;max-width:100%}
+.map-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 0;color:#d8cfc6;font-size:14px}
+
+@media(max-width:620px){
+  .gallery{grid-template-columns:1fr}
+  .ph{height:180px}
+  .ph.main{height:240px}
+  .info th{width:38%}
+}
+</style>
+</head>
+<body>
+
+<div class="subhero">
+  <div class="inner">
+    <a class="back" id="back" href="category.html">← 一覧へ戻る</a>
+    <small id="type"></small>
+    <h1 id="name"></h1>
+    <p id="addr"></p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- タブ -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="info">基本情報</button>
+    <button class="tab" data-tab="guide">入店〜退店ガイド</button>
+  </nav>
+
+  <!-- 基本情報タブ -->
+  <section id="tab-info" class="tab-panel active">
+
+    <section class="block">
+      <h2>写真</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="block">
+      <h2>基本情報</h2>
+      <table class="info" id="info"></table>
+    </section>
+
+    <section class="block">
+      <h2>メニュー・価格</h2>
+      <table class="info" id="menu"></table>
+    </section>
+
+    <section class="block">
+      <h2>地図</h2>
+      <div class="ph map" id="map"></div>
+      <div class="map-foot">
+        <span id="access"></span>
+        <a class="btn ghost" id="gmap" target="_blank" rel="noopener">Googleマップで開く</a>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- 入店〜退店ガイドタブ -->
+  <section id="tab-guide" class="tab-panel">
+
+    <div id="guide-mount"></div>
+
+  </section>
+
+</div>
+
+<footer>© ラーメンナビ ｜ 初めての一杯を、迷わず楽しむためのガイド</footer>
+
+<script src="stores.js"></script>
+<script src="guide.js"></script>
+<script src="review.js"></script>
+
+<script>
+/* ===== 店舗詳細データ ===== */
+const DETAIL = {
+  1: {
+    photos: [
+      { src:"images/shop1-1.jpg", cap:"外観" },
+      { src:"images/shop1-2.jpg", cap:"ラーメン" },
+      { src:"images/shop1-3.jpg", cap:"食券機" }
+    ],
+    info: {
+      hours:   "11:00〜22:00",
+      holiday: "なし",
+      seats:   "カウンター 8席　テーブル 6席",
+      tel:     "XXX-XXXX-XXXX",
+      payment: "現金・キャッシュレス（※要確認）",
+      order:   "食券制"
+    },
+    menu: [
+      { name:"雷そば（ミニ）",   price:"920円",  note:"麺量少なめ" },
+      { name:"雷そば（並）",     price:"980円",  note:"基本の量" },
+      { name:"雷そば（中）",     price:"1030円", note:"麺量多め" },
+      { name:"雷そば（大）",     price:"1080円", note:"麺量少なめ" },
+      { name:"雷そば（特）",     price:"1180円", note:"基本の量" },
+      { name:"濃厚雷そば（ミニ）", price:"920円",  note:"麺量少なめ" },
+      { name:"濃厚雷そば（並）",   price:"980円",  note:"基本の量" },
+      { name:"濃厚雷そば（中）",   price:"1030円", note:"麺量多め" },
+      { name:"濃厚雷そば（大）",   price:"1080円", note:"麺量少なめ" },
+      { name:"濃厚雷そば（特）",   price:"1180円", note:"基本の量" },
+      { name:"トッピング",       price:"〇〇〇円", note:"（未入力）" }
+    ],
+    mapImg: "images/map1.png",
+    access: "津田沼駅　徒歩3分",
+      },
+
+  2: {
+    photos: [
+      { src:"images/shop2-1.jpg", cap:"外観" },
+      { src:"images/shop2-2.jpg", cap:"ラーメン" },
+      { src:"images/shop2-3.jpg", cap:"食券機" }
+    ],
+    info: {
+      hours:   "11:00〜03:00",
+      holiday: "なし",
+      seats:   "カウンター 8席　テーブル 4席",
+      tel:     "XXX-XXX-XXXX",
+      payment: "現金 キャッシュ QR など多様",
+      order:   "食券制"
+    },
+    menu: [
+      { name:"九十九とんこつラーメン",  price:"880円", note:"麺量普通　+200円で大盛" },
+      { name:"醤油とんこつラーメン", price:"980円", note:"麺量普通　+200円で大盛" },
+      { name:"味噌とんこつラーメン",  price:"980円", note:"麺量普通　+200円で大盛" },
+　　　{ name:"究チーズラーメン",  price:"1150円", note:"トッピング注意　+150円で大盛" },
+      { name:"究トマトチーズラーメン", price:"1230円", note:"トッピング注意　+150円で大盛" },
+      { name:"究白いチーズラーメン",  price:"1350円", note:"トッピング注意　+150円で大盛" },
+　　　{ name:"白いチーズつけ麺",  price:"1130円", note:"トッピング注意　冷たい　+150円で大盛" },
+      { name:"九十九スペシャル", price:"1430円", note:"麺量普通" },
+      { name:"得九十九ラーメン",  price:"1150円", note:"麺量普通" },
+　　　{ name:"得醤油ラーメン",  price:"1250円", note:"麺量普通" },
+      { name:"トッピング",     price:"各150円", note:"もやし、味玉、高菜、コーン、海苔、バター" },
+    ],
+    mapImg: "images/map2.png",
+    access: "津田沼駅　徒歩5分",
+      },
+
+   3: {
+    photos: [
+      { src:"images/shop3-1.jpg", cap:"外観" },
+      { src:"images/shop3-2.jpg", cap:"ラーメン" },
+      { src:"images/shop3-3.jpg", cap:"メニュー" }
+    ],
+    info: {
+      hours:   "11:00〜15:00",
+      holiday: "火曜",
+      seats:   "カウンター 10席",
+      tel:     "XXX-XXX-XXXX",
+      payment: "現金のみ",
+      order:   "口頭注文"
+    },
+    menu: [
+      { name:"煮干しらーめん",  price:"750円", note:"麺量普通" },
+      { name:"あごだしらーめん", price:"800円", note:"麺量普通" },
+      { name:"節仕込みらーめん",  price:"800円", note:"麺量普通" },
+　　　{ name:"麺大盛",  price:"+150円", note:"" },
+　　　{ name:"麺特盛",  price:"+200円", note:"" },
+      { name:"味付卵", price:"+150円", note:"" },
+      { name:"メンマ",  price:"+200円", note:"" },
+　　　{ name:"チャーシュー",  price:"+300円", note:"" },
+    ],
+    mapImg: "images/map3.png",
+    access: "津田沼駅　徒歩10分弱",
+      },
+
+   4: {
+    photos: [
+      { src:"images/shop4-1.jpg", cap:"外観" },
+      { src:"images/shop4-2.jpg", cap:"ラーメン" },
+      { src:"images/shop4-3.jpg", cap:"メニュー" }
+    ],
+    info: {
+      hours:   "11:00〜0:00",
+      holiday: "木曜",
+      seats:   "カウンター 9席",
+      tel:     "XXX-XXX-XXXX",
+      payment: "現金のみ",
+      order:   "食券（トッピング口頭注文あり）"
+    },
+    menu: [
+      { name:"味玉ラーメン",  price:"950円", note:"麺量普通" },
+ 　　 { name:"味玉ラーメン中",  price:"1050円", note:"麺量やや多い" },　　
+　　  { name:"味玉ラーメン大",  price:"1150円", note:"麺量かなり多め" },
+　　  { name:"九条ネギラーメン",  price:"1000円", note:"麺量普通" },
+　　　{ name:"九条ネギラーメン中",  price:"1100円", note:"麺量やや多め" },
+　　　{ name:"九条ネギラーメン大",  price:"1200円", note:"麺量かなり多め" },　
+　　　{ name:"岩のりラーメン",  price:"1000円", note:"麺量普通" },
+　　　{ name:"岩のりラーメン中",  price:"1100円", note:"麺量やや多め" },
+　　　{ name:"岩のりラーメン大",  price:"1200円", note:"麺量かなり多め" },
+　　　{ name:"ラーメン",  price:"850円", note:"麺量普通" },
+　　　{ name:"ラーメン中",  price:"950円", note:"麺量やや多め" },
+　　　{ name:"ラーメン大",  price:"1050円", note:"麺量かなり多め" },　
+　　　{ name:"チャーシューメン",  price:"1150円", note:"麺量普通" },
+　　　{ name:"チャーシューメン中",  price:"1250円", note:"麺量やや多め" },
+　　　{ name:"チャーシューメン大",  price:"1350円", note:"麺量かなり多め" },
+　　　{ name:"MAXラーメン",  price:"1250円", note:"全体的にやや多め" },
+　　　{ name:"MAXラーメン中",  price:"1350円", note:"全体的に多め" },
+　　　{ name:"MAXラーメン大",  price:"1450円", note:"全体的にかなり多め" },
+　　　{ name:"ほうれん草",  price:"+150円", note:"" },
+　　　{ name:"九条ネギ",  price:"+150円", note:"" },
+      { name:"味付卵", price:"+100円", note:"" },
+      { name:"岩のり",  price:"+150円", note:"" },
+　　　{ name:"坂のり5枚",  price:"+150円", note:"" },
+　　　{ name:"チャーシュー",  price:"+300円", note:"" },
+　　　{ name:"キャベツ",  price:"+100円", note:"口頭注文　数量限定" },
+　　　{ name:"鶏チャーシュー3枚",  price:"+200円", note:"口頭注文" },
+      { name:"バラチャーシュー", price:"+300円", note:"口頭注文" },
+      { name:"白髪ネギor辛ネギ",  price:"+150円", note:"口頭注文" },
+　　　{ name:"メンマ",  price:"+100円", note:"口頭注文" },
+
+    ],
+    mapImg: "images/map4.png",
+    access: "本八幡駅　徒歩3分",
+      },
+
+
+
+
+
+
+
+
+
+        6: {
+    photos: [
+      { src:"images/shop6-1.jpg", cap:"外観" },
+      { src:"images/shop6-2.jpg", cap:"ラーメン" },
+      { src:"images/shop6-3.jpg", cap:"メニュー" }
+    ],
+    info: {
+      hours:   "11:00〜0:00",
+      holiday: "火曜",
+      seats:   "カウンター 10席",
+      tel:     "XXX-XXX-XXXX",
+      payment: "現金",
+      order:   "食券（コール有り）"
+    },
+    menu: [
+      { name:"小らぁめん",  price:"850円", note:"麺量普通" },
+ 　　 { name:"豚らぁめん",  price:"1050円", note:"麺量普通　具材多め" },　　
+　　  { name:"大らぁめん",  price:"1000円", note:"麺量かなり多め" },
+　　  { name:"豚大らぁめん",  price:"1200円", note:"麺量かなり多め　具材多め" },
+　　　{ name:"汁なし変更権",  price:"100円", note:"汁なしの時に必要" },
+　　　{ name:"生卵",  price:"1200円", note:"" },　
+　　　{ name:"豚増し",  price:"200円", note:"" },
+　　　
+    ],
+    mapImg: "images/map4.png",
+    access: "本八幡駅　徒歩3分",
+      },
+
+
+};
+
+/* ===== 表示処理 ===== */
+const params = new URLSearchParams(location.search);
+const id = Number(params.get("id")) || 2;
+const s = stores.find(x => x.id === id);
+const d = DETAIL[id];
+
+if (!s || !d) {
+  document.querySelector(".wrap").innerHTML = '<p class="empty">店舗情報が見つかりませんでした。</p>';
+} else {
+  document.title = s.name + "｜ラーメンナビ";
+  document.getElementById("type").textContent = s.type;
+  document.getElementById("name").textContent = s.name;
+  document.getElementById("addr").textContent = "📍 " + s.address;
+  document.getElementById("back").href = "category.html?type=" + encodeURIComponent(s.type);
+
+  // 写真
+  document.getElementById("gallery").innerHTML = d.photos.map((p, i) => `
+    <figure class="ph${i === 0 ? " main" : ""}">
+      <span>写真準備中</span>
+      <img src="${esc(p.src)}" alt="${esc(p.cap)}" onerror="this.remove()">
+      <figcaption>${esc(p.cap)}</figcaption>
+    </figure>`).join("");
+
+  // 基本情報
+  const labels = { hours:"営業時間", holiday:"定休日", seats:"席数", tel:"電話番号", payment:"支払い方法", order:"注文方法" };
+  document.getElementById("info").innerHTML =
+    `<tr><th>住所</th><td>${esc(s.address)}</td></tr>` +
+    Object.entries(labels).map(([k, label]) =>
+      `<tr><th>${label}</th><td>${esc(d.info[k])}</td></tr>`).join("");
+
+  // メニュー
+  document.getElementById("menu").innerHTML =
+    `<tr><th>メニュー</th><th style="width:auto">価格</th></tr>` +
+    d.menu.map(m => `
+      <tr>
+        <th style="font-weight:normal;color:var(--text)">${esc(m.name)}<span class="note">${esc(m.note)}</span></th>
+        <td>${esc(m.price)}</td>
+      </tr>`).join("");
+
+  // 地図
+  document.getElementById("map").innerHTML = `
+    <span>地図準備中</span>
+    <img src="${esc(d.mapImg)}" alt="${esc(s.name)}の地図" onerror="this.remove()">`;
+  document.getElementById("access").textContent = "🚉 " + d.access;
+  document.getElementById("gmap").href =
+    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name + " " + s.address);
+
+  // ガイド（フロー・注意点）
+
+}
+
+/* ===== タブ切り替え ===== */
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab, .tab-panel").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ===== ガイド描画 ===== */
+if (s && d) {
+  renderGuide(id, document.getElementById("guide-mount"));
+}
+</script>
+</body>
+</html>
