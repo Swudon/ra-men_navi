@@ -567,7 +567,7 @@ function renderGuide(storeId, mount) {
   root.appendChild(prog);
 
   root.appendChild(
-    el("p", "guide-howto", "ガイド通りに行動しよう。遂行できた項目があればタッチ！")
+    el("p", "guide-howto", "できた項目は、枠のどこでもタップ！右の○にチェックが入るよ")
   );
 
   // ---- 手順 ----

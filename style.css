@@ -478,30 +478,96 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 24px;bor
 }
 .guide-phase-title { margin: 0 0 10px; font-size: 16px; }
 
-/* 手順タイムライン */
+/* 手順タイムライン → ボタン風カード */
 .guide-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.guide-step { position: relative; padding-left: 40px; counter-increment: step; }
+
+.guide-step {
+  position: relative;
+  counter-increment: step;
+  margin: 0 0 10px;
+  padding: 0;                      /* 余白は label 側に持たせる */
+  background: #fff;
+  border: 2px solid var(--orange-line);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #f0b980;     /* 立体感 */
+  transition: transform .08s, box-shadow .08s, background .2s, border-color .2s;
+}
+
+/* 押した瞬間にへこむ（label を押しても li に効く） */
+.guide-step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #f0b980;
+}
+@media (hover: hover) {
+  .guide-step:hover { background: #fffaf3; border-color: #ffb066; }
+}
+
+/* 左の番号丸（クリックは下の label に通す） */
 .guide-step::before {
-  border: 1px solid var(--orange-line);
   content: counter(step);
-  position: absolute; left: 0; top: 6px;
-  width: 26px; height: 26px; border-radius: 50%;
+  position: absolute; left: 12px; top: 50%;
+  width: 26px; height: 26px; margin-top: -13px;
+  border-radius: 50%;
+  border: 1px solid var(--orange-line);
   background: #fff; color: #e8472b; font-weight: 700; font-size: 13px;
   display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
 }
-.guide-step:not(:last-child)::after {
-  content: ""; position: absolute; left: 12px; top: 34px; bottom: -6px;
-  width: 2px; background: var(--orange-line);
-}
-.guide-step label { display: block; padding: 8px 0 14px; cursor: pointer; }
-.guide-step input { position: absolute; opacity: 0; pointer-events: none; }
-.guide-step-text { line-height: 1.6; font-size: 15px; }
 
-/* チェック済み */
-.guide-step:has(input:checked)::before {
-  content: "✓"; background: #e8472b; border-color: #e8472b; color: #fff;
+/* label を行全体に広げる */
+.guide-step label {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px 12px 50px;    /* 左は番号丸の分 */
+  cursor: pointer;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
-.guide-step input:checked + .guide-step-text { color: #aaa; text-decoration: line-through; }
+.guide-step-text { flex: 1; min-width: 0; line-height: 1.6; font-size: 15px; }
+.guide-step input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* 右端のチェック丸（未完了） */
+.guide-step label::after {
+  content: "";
+  flex: none;
+  width: 30px; height: 30px;
+  border: 2px solid #e8472b;
+  border-radius: 50%;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; line-height: 1;
+}
+
+/* キーボード操作時の枠 */
+.guide-step:has(input:focus-visible) { outline: 3px solid #f5b5a8; outline-offset: 2px; }
+
+/* 完了状態 */
+.guide-step:has(input:checked) {
+  background: #eaf7ee;
+  border-color: #6bbf84;
+  box-shadow: 0 3px 0 #4fa56a;
+}
+.guide-step:has(input:checked)::before {
+  background: #2fa35b; border-color: #2fa35b; color: #fff;  /* 番号は残す */
+}
+.guide-step:has(input:checked) label::after {
+  content: "✓";
+  background: #2fa35b; border-color: #2fa35b; color: #fff;
+}
+.guide-step input:checked + .guide-step-text {
+  color: #6b8f78; text-decoration: line-through;
+}
+
+/* [[ ]] で全体を囲んだ警告行（カード型に合わせて上書き） */
+.guide-step.guide-step-warn {
+  padding-left: 0;
+  border-radius: 14px;
+  background: #fff1f0;
+  border-color: #f3b4ae;
+  border-left: 6px solid #d62828;
+  box-shadow: 0 3px 0 #e8a29b;
+}
 
 .guide-hint { color: #999; font-size: 14px; padding: 6px 0 14px; }
 
