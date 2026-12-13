@@ -738,27 +738,23 @@ body.rv-lock{overflow:hidden}
   color: #b71c1c;
 }
 
-/* ===== 店舗ページのマップ：スマホで枠内に全体を収める ===== */
-.store-map{
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;              /* grid/flex の中でも広がらないように */
-  height: auto;              /* 固定の高さがあっても解除 */
-  aspect-ratio: auto;
-  overflow: hidden;
-  border-radius: 14px;
-}
-.store-map img,
-.store-map svg,
-.store-map object,
-.store-map embed,
-.store-map iframe{
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;              /* 縦横比を保って縮小 */
+/* ===== マップ画像：クラス名に関係なく、全体を枠内に収める ===== */
+img[src*="images/map"]{
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;          /* 固定の高さを解除 */
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;   /* cover だと切り取られるので contain */
 }
 
-/* 親が grid/flex の場合の保険 */
-.wrap, .sec, .modal-box{ min-width: 0; }
+/* マップ画像を直接含む親枠も、固定の高さ・はみ出し切りを解除 */
+:has(> img[src*="images/map"]){
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: 100%;
+  min-width: 0;
+}
+
 
