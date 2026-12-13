@@ -738,4 +738,27 @@ body.rv-lock{overflow:hidden}
   color: #b71c1c;
 }
 
+/* ===== 店舗ページのマップ：スマホで枠内に全体を収める ===== */
+.store-map{
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;              /* grid/flex の中でも広がらないように */
+  height: auto;              /* 固定の高さがあっても解除 */
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.store-map img,
+.store-map svg,
+.store-map object,
+.store-map embed,
+.store-map iframe{
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;              /* 縦横比を保って縮小 */
+}
+
+/* 親が grid/flex の場合の保険 */
+.wrap, .sec, .modal-box{ min-width: 0; }
 
