@@ -757,4 +757,31 @@ img[src*="images/map"]{
   min-width: 0;
 }
 
+/* ===== お知らせ（赤い囲み）：タブの外・常に表示 ===== */
+.store-notice-wrap{
+  margin:16px 0 0;
+}
+.store-notice-wrap[hidden]{ display:none; }
+
+
+.store-notice{
+  padding:14px 16px;
+  border:2px solid var(--red);
+  border-radius:12px;
+  background:rgba(229,57,53,.10);
+}
+.store-notice-title{
+  margin-bottom:6px;
+  font-size:14px;
+  font-weight:800;
+  color:#ff6b6b;
+}
+.store-notice ul{
+  margin:0;
+  padding-left:1.3em;
+  color:var(--text);
+  font-size:14px;
+  line-height:1.7;
+}
+.store-notice li{ margin:2px 0; }
 
