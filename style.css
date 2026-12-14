@@ -739,28 +739,13 @@ body.rv-lock{overflow:hidden}
 }
 
 /* ===== マップ画像：クラス名に関係なく、全体を枠内に収める ===== */
-img[src*="images/map"]{
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;          /* 固定の高さを解除 */
-  max-height: none !important;
-  aspect-ratio: auto !important;
-  object-fit: contain !important;   /* cover だと切り取られるので contain */
-}
+
 
 /* マップ画像を直接含む親枠も、固定の高さ・はみ出し切りを解除 */
-:has(> img[src*="images/map"]){
-  height: auto !important;
-  min-height: 0 !important;
-  max-width: 100%;
-  min-width: 0;
-}
 
 /* ===== お知らせ（赤い囲み）：タブの外・常に表示 ===== */
-.store-notice-wrap{
-  margin:16px 0 0;
-}
+.store-notice-wrap{ margin:16px 0 28px; }
+
 .store-notice-wrap[hidden]{ display:none; }
 
 
@@ -784,4 +769,12 @@ img[src*="images/map"]{
   line-height:1.7;
 }
 .store-notice li{ margin:2px 0; }
+
+/* 区間タイトル＋一括ボタン */
+.guide-phase-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.guide-phase-head .guide-phase-title{margin:0}
+.guide-phase-all{flex-shrink:0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px;cursor:pointer}
+.guide-phase-all:hover{color:#fff;border-color:var(--red)}
+.guide-phase-all.is-all{background:var(--red);border-color:var(--red);color:#fff}
+
 

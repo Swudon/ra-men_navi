@@ -5,6 +5,30 @@ const only = (...ids) => SELECTED + ":" + ids.join(",");
 // コールのセリフを表示する印（店の callPhrase 設定を使う）
 const CALL_PHRASE = "__CALL_PHRASE__";
 
+// ===== 好み選択の共通部品（麺の硬さ・味の濃さ・油の量・麺の種類） =====
+// 手順は個別には出さず、PREF_LINE の1行にまとめて表示する
+const PREF_LINE = "__PREF_LINE__";
+
+const makeRadio = (id, label, values, defaultValue) => ({
+  id,
+  type: "radio",
+  label,
+  options: values.map(v => ({
+    value: v,
+    label: v,
+    steps: [],
+    ...(v === defaultValue ? { checked: true } : {})
+  }))
+});
+
+const prefHardness = () => makeRadio("noodleHard", "麺の硬さ", ["かため", "普通", "やわらかめ"], "普通");
+const prefTaste    = () => makeRadio("taste",      "味の濃さ", ["濃いめ", "普通", "薄め"],       "普通");
+const prefOil      = () => makeRadio("oil",        "油の量",   ["多い", "普通", "少なめ"],       "普通");
+const prefNoodle   = () => makeRadio("noodleType", "麺の種類", ["中太麺", "細麺"],               "中太麺");
+
+const prefChoices = () => [prefHardness(), prefTaste(), prefOil()];
+
+
 // ★ 文章の中で [[ここ]] と書くと、その部分が赤く目立つ
 //    例: "[[案内はない]]ので、客が出たらその席に座る"
 //    文章全体を [[ ]] で囲むと、その行ごと目立つ（赤背景＋赤線）
@@ -12,6 +36,7 @@ const CALL_PHRASE = "__CALL_PHRASE__";
 const GUIDE = {
   1: {
     name: "とみ田　雷",
+    prefLine: { names: "麺の硬さ・味の濃さ・油の量", ids: ["noodleHard", "taste", "oil"] },
     // ユーザーが選ぶ項目
     choices: [
       {
@@ -31,7 +56,8 @@ const GUIDE = {
           { value: "egg",   label: "味玉",   steps: ["味玉のボタンも一緒に押す"] },
           { value: "large", label: "大盛り", steps: ["大盛りのボタンがあれば一緒に押す"] }
         ]
-      }
+      },
+      prefChoices() 
     ],
     // 順番に表示する手順（SELECTED の位置に選んだ項目の手順が入る）
     phases: [
@@ -56,7 +82,8 @@ const GUIDE = {
         steps: [
           "食券を店員に渡す（カウンターに置く）",
           "案内された席に座る",
-          "麺の硬さや味の濃さを聞かれたら答える（聞かれなければそのまま）"
+          PREF_LINE
+
         ]
       },
       {
@@ -79,6 +106,7 @@ const GUIDE = {
 
   2: {
     name: "九十九",
+    prefLine: { names: "麺の種類・麺の硬さ・味の濃さ", ids: ["noodleType", "noodleHard", "taste"] },
     choices: [
       {
         id: "menu",
@@ -121,7 +149,11 @@ const GUIDE = {
           { value: "corn",   label: "コーン",     steps: ["券売機で「コーン」のボタンも一緒に押す（有料・食券が必要）"] },
           { value: "takana", label: "ピリ辛高菜", steps: ["券売機で「ピリ辛高菜」のボタンも一緒に押す（有料・食券が必要）"] }
         ]
-      }
+      },
+
+      prefNoodle(),             // ← 追加（麺の種類）
+      prefHardness(),           // ← 追加
+      prefTaste()               // ← 追加
     ],
     phases: [
       {
@@ -148,7 +180,8 @@ const GUIDE = {
           "食券を店員に渡す（【要確認】カウンターに置くか、手渡しか）",
           "【11:00〜15:00限定】味玉・海苔・ライス・コーン・ピリ辛高菜のうち1品が無料。食券を渡すときに口頭で伝える",
           "案内された席に座る",
-          "麺の硬さや味の濃さを聞かれたら答える（聞かれなければそのまま）"
+          PREF_LINE
+
         ]
       },
       {
@@ -244,6 +277,7 @@ const GUIDE = {
 
   4: {
     name: "武蔵家　本八幡店",
+    prefLine: { names: "麺の硬さ・味の濃さ・油の量", ids: ["noodleHard", "taste", "oil"] },
     choices: [
       {
         id: "menu",
@@ -288,14 +322,15 @@ const GUIDE = {
           { value: "辛ネギ",           label: "辛ネギ",           steps: ["食券を渡す際に別で料金を渡して「辛ネギお願いします」と注文する"] },
           { value: "メンマ",           label: "メンマ",           steps: ["食券を渡す際に別で料金を渡して「メンマお願いします」と注文する"] }
         ]
-      }
+      },
+            ...prefChoices()   
     ],
     phases: [
       {
         title: "① 入店前",
         steps: [
-          "行列の最後尾に並ぶ（マップを参考に）",
-          "現金の持ち合わせがあることを確認する"
+          "現金の持ち合わせがあることを確認する",
+          "行列の最後尾に並ぶ（マップを参考に)"
         ]
       },
       {
@@ -313,7 +348,9 @@ const GUIDE = {
 　　　　　"[[座る前に給水機で水コップを用意]]",
           "空いている席に座る（上着を着てたら後ろのハンガーに掛ける",
           "食券をカウンター越しに店員に渡す",
-          "[[「お好みは？」と聞かれたら調理場奥にある看板を参考にしながら味・麺・脂の好みを言う]]"
+          "[[「お好みは？」と聞かれたら調理場奥にある看板を参考にしながら味・麺・脂の好みを言う]]",
+          PREF_LINE
+ 
         ]
       },
       {
@@ -613,10 +650,35 @@ function renderGuide(storeId, mount) {
 
   function update() {
     result.innerHTML = "";
+
+    // 手順1行を作る（チェックは key で保持）。boxes にその区間のチェックボックスを溜める
+    const addStep = (ol, text, key, boxes) => {
+      const li = el("li", isWholeWarn(text) ? "guide-step guide-step-warn" : "guide-step");
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = done.has(key);
+      cb.addEventListener("change", () => {
+        if (cb.checked) done.add(key);
+        else done.delete(key);
+        updateProgress();
+      });
+      boxes.push({ cb, key });
+      const t = el("span", "guide-step-text");
+      setRichText(t, text);
+      lab.append(cb, t);
+      li.appendChild(lab);
+      ol.appendChild(li);
+    };
+
     (g.phases || []).forEach((ph, pi) => {
       const sec = el("section", "guide-phase");
-      sec.appendChild(el("h3", "guide-phase-title", ph.title));
+      const head = el("div", "guide-phase-head");
+      head.appendChild(el("h3", "guide-phase-title", ph.title));
+      sec.appendChild(head);
+
       const ol = el("ol", "guide-steps");
+      const boxes = []; // この区間のチェックボックス
 
       (ph.steps || []).forEach(s => {
         // コールのセリフ欄
@@ -629,6 +691,17 @@ function renderGuide(storeId, mount) {
             el("div", "guide-callphrase-text", phrase ? `「${phrase}」` : "「すべて普通で」")
           );
           ol.appendChild(li);
+          return;
+        }
+
+        // 好みの1行（麺の硬さ・味の濃さ・油の量など）
+        if (s === PREF_LINE) {
+          if (!g.prefLine) return;
+          const vals = g.prefLine.ids.map(cid => {
+            const x = inputs.find(i => i.cid === cid && i.inp.checked);
+            return x ? `「${x.opt.value}」` : "";
+          }).join("");
+          addStep(ol, `${g.prefLine.names}を聞かれたら${vals}と答える`, `${pi}:pref`, boxes);
           return;
         }
 
@@ -649,27 +722,37 @@ function renderGuide(storeId, mount) {
           return;
         }
 
-        list.forEach(text => {
-          const key = `${pi}:${text}`;
-          const li = el("li", isWholeWarn(text) ? "guide-step guide-step-warn" : "guide-step");
-          const lab = document.createElement("label");
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = done.has(key);
-          cb.addEventListener("change", () => {
-            if (cb.checked) done.add(key);
-            else done.delete(key);
-            updateProgress();
-          });
-
-          const t = el("span", "guide-step-text");
-          setRichText(t, text);
-
-          lab.append(cb, t);
-          li.appendChild(lab);
-          ol.appendChild(li);
-        });
+        list.forEach(text => addStep(ol, text, `${pi}:${text}`, boxes));
       });
+
+      // ---- この区間を一括で○にするボタン ----
+      if (boxes.length > 0) {
+        const allBtn = el("button", "guide-phase-all");
+        allBtn.type = "button";
+
+        const refresh = () => {
+          const all = boxes.every(b => b.cb.checked);
+          allBtn.textContent = all ? "全部はずす" : "全部〇にする";
+          allBtn.classList.toggle("is-all", all);
+        };
+
+        allBtn.addEventListener("click", () => {
+          const all = boxes.every(b => b.cb.checked);
+          boxes.forEach(b => {
+            b.cb.checked = !all;
+            if (!all) done.add(b.key);
+            else done.delete(b.key);
+          });
+          refresh();
+          updateProgress();
+        });
+
+        // 1つずつタップしたときもボタンの表示を合わせる
+        boxes.forEach(b => b.cb.addEventListener("change", refresh));
+
+        refresh();
+        head.appendChild(allBtn);
+      }
 
       sec.appendChild(ol);
       result.appendChild(sec);
@@ -677,6 +760,7 @@ function renderGuide(storeId, mount) {
 
     updateProgress();
   }
+
 
   inputs.forEach(x => x.inp.addEventListener("change", update));
   resetBtn.addEventListener("click", () => {

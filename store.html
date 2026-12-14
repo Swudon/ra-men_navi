@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 .block{margin-bottom:44px}
+.tab-panel, .block{padding:0}
 .block h2{font-size:22px;margin:0 0 16px;padding-left:12px;border-left:4px solid var(--red)}
 
 /* タブ */
@@ -32,7 +33,9 @@
 .info .note{display:block;font-size:12px;color:var(--muted)}
 
 /* 地図 */
+/* 地図 */
 .map{height:auto;aspect-ratio:16/10;max-width:100%}
+.map img{object-fit:contain;background:#22180f}
 .map-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 0;color:#d8cfc6;font-size:14px}
 
 @media(max-width:620px){
@@ -54,7 +57,6 @@
   </div>
 </div>
 
-<div id="store-notice" class="store-notice-wrap" hidden></div>
 
 <div class="wrap">
 
@@ -63,6 +65,8 @@
     <button class="tab active" data-tab="info">基本情報</button>
     <button class="tab" data-tab="guide">入店〜退店ガイド</button>
   </nav>
+
+  <div id="store-notice" class="store-notice-wrap" hidden></div>
 
   <!-- 基本情報タブ -->
   <section id="tab-info" class="tab-panel active">
@@ -369,10 +373,8 @@ if (!s || !d) {
   document.getElementById("access").textContent = "🚉 " + d.access;
   document.getElementById("gmap").href =
     "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name + " " + s.address);
-
-  // ガイド（フロー・注意点）
-
 }
+
 
 /* ===== タブ切り替え ===== */
 document.querySelectorAll(".tab").forEach(btn => {
@@ -388,5 +390,6 @@ if (s && d) {
   renderGuide(id, document.getElementById("guide-mount"));
 }
 </script>
+
 </body>
 </html>
