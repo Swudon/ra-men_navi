@@ -777,4 +777,261 @@ body.rv-lock{overflow:hidden}
 .guide-phase-all:hover{color:#fff;border-color:var(--red)}
 .guide-phase-all.is-all{background:var(--red);border-color:var(--red);color:#fff}
 
+/* ===== トグルボタン ===== */
+.theme-toggle{
+  position:fixed;top:12px;right:12px;z-index:1000;
+  padding:8px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--panel);color:var(--text);font-size:13px;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.25)
+}
+.theme-toggle:hover{border-color:var(--red)}
 
+/* ===== ライトモード（ベージュ寄り） ===== */
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f3ebdd;      /* ページ全体の背景 */
+  --panel:#faf5ea;   /* カード・表・ボタンの背景 */
+  --line:#d9cbb4;    /* 罫線 */
+  --text:#2b2118;    /* 本文 */
+  --muted:#6f6050;   /* 補助文字 */
+}
+html[data-theme="light"] body{background:#f3ebdd;color:#2b2118}
+html[data-theme="light"] .subhero,
+html[data-theme="light"] header,
+html[data-theme="light"] .hero{background:#eadfcb;color:#2b2118}
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3{color:#2b2118}
+html[data-theme="light"] footer{background:#eadfcb;color:#6f6050;border-color:#d9cbb4}
+
+/* store.html で色を直接書いていた部分 */
+html[data-theme="light"] .ph,
+html[data-theme="light"] .map img{background:#e9dfcc}
+html[data-theme="light"] .info th{background:#efe5d2;color:#6f6050}
+html[data-theme="light"] .info td{color:#2b2118}
+html[data-theme="light"] .map-foot{color:#4a3b2d}
+
+/* ===== ライトモード：読みやすさの調整 ===== */
+html[data-theme="light"]{
+  --line-strong:#b5a285;   /* 枠線をはっきり */
+  --accent-text:#8a3f00;   /* オレンジ文字の代わり（濃い茶オレンジ） */
+}
+
+/* オレンジ文字 → 濃い色に */
+html[data-theme="light"] .back,
+html[data-theme="light"] .subhero .back,
+html[data-theme="light"] .guide-choice legend,
+html[data-theme="light"] .guide-phase-title,
+html[data-theme="light"] .guide-callphrase-label,
+html[data-theme="light"] .store-notice-title,
+html[data-theme="light"] .block h2,
+html[data-theme="light"] .tab-panel > h2{
+  color:var(--accent-text);
+}
+html[data-theme="light"] .back{font-weight:bold}
+
+/* ヘッダー内の補助文字 */
+html[data-theme="light"] .subhero small{color:#6f6050}
+html[data-theme="light"] .subhero p{color:#4a3b2d}
+
+/* 枠線をはっきり */
+html[data-theme="light"] .guide-choice,
+html[data-theme="light"] .guide-opt,
+html[data-theme="light"] .guide-phase,
+html[data-theme="light"] .guide-progress,
+html[data-theme="light"] .tab,
+html[data-theme="light"] .info,
+html[data-theme="light"] .info th,
+html[data-theme="light"] .info td,
+html[data-theme="light"] .ph,
+html[data-theme="light"] .theme-toggle,
+html[data-theme="light"] .guide-phase-all{
+  border-color:var(--line-strong);
+}
+html[data-theme="light"] .guide-step{border-color:var(--line-strong)}
+html[data-theme="light"] .guide-bar{background:#dccfb8}
+
+/* 選ばれているボタン・タブは白文字のまま */
+html[data-theme="light"] .tab.active,
+html[data-theme="light"] .guide-phase-all.is-all{border-color:var(--red);color:#fff}
+
+/* 補助文字を少し濃く */
+html[data-theme="light"] .guide-howto,
+html[data-theme="light"] .guide-hint,
+html[data-theme="light"] .info .note{color:#5e5042}
+
+/* 赤い警告まわり */
+html[data-theme="light"] .guide-warn{color:#b3261e;font-weight:bold}
+html[data-theme="light"] .guide-step-warn{
+  background:#fbe4df;border-color:#d9534f;
+}
+html[data-theme="light"] .tag-confirm{color:#fff}
+html[data-theme="light"] .store-notice{
+  background:#fbe4df;border-color:#d9534f;color:#4a1a14;
+}
+html[data-theme="light"] .store-notice li{color:#4a1a14}
+
+/* ===== ライトモード：モーダル・カード内の文字 ===== */
+/* お店のルール・一言・補足文 */
+html[data-theme="light"] [class*="modal"] li,
+html[data-theme="light"] [class*="modal"] p,
+html[data-theme="light"] [class*="modal"] .tip,
+html[data-theme="light"] [class*="modal"] .rules,
+html[data-theme="light"] .card li,
+html[data-theme="light"] .card p,
+html[data-theme="light"] .card .tip,
+html[data-theme="light"] .tip,
+html[data-theme="light"] .rules li,
+html[data-theme="light"] .store-rules li{
+  color:#3a2d22;
+}
+
+/* 💡の一言は少し目立たせる */
+html[data-theme="light"] .tip,
+html[data-theme="light"] [class*="modal"] .tip{
+  color:#5a3410;
+  font-weight:bold;
+}
+
+/* 「×」ボタン */
+html[data-theme="light"] [class*="modal"] [class*="close"]{
+  color:#6f6050;
+}
+html[data-theme="light"] [class*="modal"] [class*="close"]:hover{
+  color:var(--red);
+}
+
+/* 緑の文字（空きやすい等）を濃く */
+html[data-theme="light"] .ok,
+html[data-theme="light"] .good,
+html[data-theme="light"] .wait-ok,
+html[data-theme="light"] [class*="modal"] .ok,
+html[data-theme="light"] [class*="modal"] .good{
+  color:#1f7a45;
+}
+
+/* ===== ライトモード：モーダル内の文字を確実に濃く ===== */
+html[data-theme="light"] .modal-box
+  :where(p, li, div, span, small, strong, em, b, h3, h4, dd, dt, td, th)
+  :not(.ok):not(.mid):not(.ng):not(.stars):not(.badge):not(.btn):not(.tag-confirm){
+  color:#3a2d22 !important;
+}
+/* 上の指定から外れた色付き文字を、濃い色で個別に戻す */
+html[data-theme="light"] .modal-box .ok{color:#1f7a45 !important}
+html[data-theme="light"] .modal-box .mid{color:#a86a00 !important}
+html[data-theme="light"] .modal-box .ng{color:#c0392b !important}
+html[data-theme="light"] .modal-box .stars{color:#e09a00 !important}
+html[data-theme="light"] .modal-box .meta,
+html[data-theme="light"] .modal-box .addr,
+html[data-theme="light"] .modal-box .row span:first-child{color:#6f6050 !important}
+html[data-theme="light"] .modal-close{color:#6f6050}
+
+/* チップ・検索・セレクト */
+html[data-theme="light"] .chip{color:#3a2d22;border-color:var(--line-strong)}
+html[data-theme="light"] .chip.on{color:#fff;border-color:var(--red)}
+html[data-theme="light"] .search-box input,
+html[data-theme="light"] select{border-color:var(--line-strong)}
+
+/* 手順ボックス・店舗カード */
+html[data-theme="light"] .steps-box li{color:#3a2d22}
+html[data-theme="light"] .row{border-top-color:#d9cbb4}
+html[data-theme="light"] .card .img{background:#e9dfcc}
+
+/* 黄色・赤の文字を明るい背景用に */
+html[data-theme="light"] .stars{color:#e09a00}
+html[data-theme="light"] .mid{color:#a86a00}
+html[data-theme="light"] .ng{color:#c0392b}
+
+/* 上部ナビ（暗い帯のままだとロゴが見えない） */
+html[data-theme="light"] .nav{background:rgba(243,235,221,.92)}
+html[data-theme="light"] .nav nav a{color:#3a2d22}
+
+/* トップの大見出しは暗い画像の上なので、明るい文字のまま */
+html[data-theme="light"] .hero h1{color:#f3ece6}
+
+/* ===== ライトモード：トップのヒーロー画像をなじませる ===== */
+
+/* 画像の上の膜：暗い → ベージュ */
+html[data-theme="light"] .hero-bg{
+  background:
+    /* 上：ヘッダーのロゴが見えるようにベージュで薄く */
+    linear-gradient(180deg, rgba(243,235,221,.92) 0%, rgba(243,235,221,0) 24%),
+    /* 下：次のセクションの背景につなげる */
+    linear-gradient(0deg, #f3ebdd 0%, rgba(243,235,221,0) 22%),
+    /* 左：文字が読めるように濃いめ、右に向かって写真が見える */
+    linear-gradient(90deg, rgba(243,235,221,.93) 0%, rgba(243,235,221,.72) 42%, rgba(243,235,221,.12) 100%),
+    var(--hero-img) center/cover no-repeat,
+    linear-gradient(135deg,#f3ebdd,#eadfcb);
+}
+
+/* ヘッダー：ベージュの帯をやめて透明に戻し、上の暗いグラデーションもベージュに */
+html[data-theme="light"] .top-header{background:transparent}
+html[data-theme="light"] .top-header::before{
+  background:linear-gradient(to bottom, rgba(243,235,221,.85), transparent);
+}
+
+/* 白かった文字 → 濃い茶色 */
+html[data-theme="light"] .hero h1{color:#2b2118}
+html[data-theme="light"] .hero .lead{color:#4a3b2d}
+html[data-theme="light"] .eyebrow{color:#c62828}
+html[data-theme="light"] .vtext{color:rgba(43,33,24,.28)}
+html[data-theme="light"] .btn.ghost{color:#2b2118;border-color:var(--line-strong)}
+
+/* ===== ライトモード：右端の縦書き文字を読めるようにする ===== */
+html[data-theme="light"] .hero-bg{
+  background:
+    /* 上：ヘッダーのロゴ用 */
+    linear-gradient(180deg, rgba(243,235,221,.92) 0%, rgba(243,235,221,0) 24%),
+    /* 下：次のセクションにつなげる */
+    linear-gradient(0deg, #f3ebdd 0%, rgba(243,235,221,0) 22%),
+    /* 右端：縦書き文字の背景（追加） */
+    linear-gradient(270deg, rgba(243,235,221,.88) 0%, rgba(243,235,221,.55) 8%, rgba(243,235,221,0) 18%),
+    /* 左：見出し用 */
+    linear-gradient(90deg, rgba(243,235,221,.93) 0%, rgba(243,235,221,.72) 42%, rgba(243,235,221,.12) 100%),
+    var(--hero-img) center/cover no-repeat,
+    linear-gradient(135deg,#f3ebdd,#eadfcb);
+}
+
+/* 縦書き文字を濃くする */
+html[data-theme="light"] .vtext{
+  color:rgba(43,33,24,.6);
+}
+
+/* ===== ライトモード：ジャンルのアイコン ===== */
+html[data-theme="light"] .genre img{
+  filter:drop-shadow(0 3px 6px rgba(60,40,20,.18));
+}
+html[data-theme="light"] .genre .name{color:#2b2118}
+html[data-theme="light"] .genre .desc{color:#6f6050}
+html[data-theme="light"] .genre{border-color:var(--line-strong)}
+
+/* ===== ヒーロー画像のスライドショー ===== */
+.hero-slides{
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,#2a1710,#0e0b09);  /* 画像が読み込まれるまでの色 */
+}
+.hero-slide{
+  position:absolute; inset:0;
+  background-size:cover; background-position:center; background-repeat:no-repeat;
+  opacity:0;
+  transition:opacity 1s ease;      /* 切り替えのフェードの長さ */
+}
+.hero-slide.on{ opacity:1; }
+
+/* 膜(.hero-bg)から写真と不透明な下地を外して、膜だけにする */
+.hero-bg{
+  background:linear-gradient(90deg,rgba(14,11,9,.95),rgba(14,11,9,.5));
+}
+html[data-theme="light"] .hero-slides{
+  background:linear-gradient(135deg,#f3ebdd,#eadfcb);
+}
+html[data-theme="light"] .hero-bg{
+  background:
+    linear-gradient(180deg, rgba(243,235,221,.92) 0%, rgba(243,235,221,0) 24%),
+    linear-gradient(0deg, #f3ebdd 0%, rgba(243,235,221,0) 22%),
+    linear-gradient(270deg, rgba(243,235,221,.88) 0%, rgba(243,235,221,.55) 8%, rgba(243,235,221,0) 18%),
+    linear-gradient(90deg, rgba(243,235,221,.93) 0%, rgba(243,235,221,.72) 42%, rgba(243,235,221,.12) 100%);
+}
+
+/* 文字は膜より手前に */
+.hero .inner, .vtext{ z-index:1; }

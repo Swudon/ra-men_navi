@@ -297,7 +297,7 @@ const GUIDE = {
         type: "radio",
         label: "サイズ",
         options: [
-          { value: "並", label: "並", steps: ["麺の量は券売機で何も書かれていないのを選ぶ"] },
+          { value: "並", label: "並", steps: ["麺の量は券売機で「並」を選ぶ"] },
           { value: "中", label: "中", steps: ["麺の量は券売機で「中」を選ぶ"] },
           { value: "大", label: "大", steps: ["麺の量は券売機で「大」を選ぶ"] }
         ]
