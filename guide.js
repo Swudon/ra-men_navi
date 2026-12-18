@@ -5,6 +5,8 @@ const only = (...ids) => SELECTED + ":" + ids.join(",");
 // コールのセリフを表示する印（店の callPhrase 設定を使う）
 const CALL_PHRASE = "__CALL_PHRASE__";
 
+const TOTAL_PRICE = "__TOTAL_PRICE__";
+
 // ===== 好み選択の共通部品（麺の硬さ・味の濃さ・油の量・麺の種類） =====
 // 手順は個別には出さず、PREF_LINE の1行にまとめて表示する
 const PREF_LINE = "__PREF_LINE__";
@@ -35,68 +37,231 @@ const prefChoices = () => [prefHardness(), prefTaste(), prefOil()];
 //    例: "[[案内はない]]ので、客が出たらその席に座る"
 //    文章全体を [[ ]] で囲むと、その行ごと目立つ（赤背景＋赤線）
 
+// 麺の量（メニューごとに価格が違うので、メニューごとに作る）
+const raiSizes = (id, menuValue, name, prices) => ({
+  id,
+  type: "radio",
+  label: `麺の量（${name}）`,
+  showIf: { menu: [menuValue] },
+  options: [
+    ["ミニ", "少し多め"], ["並", "多め"], ["中", "多め"],
+    ["大", "かなり多め"], ["特", "とても多め"]
+  ].map(([s, note], i) => ({
+    value: s,
+    label: `${s}（${prices[i]}円・麺量${note}）`,
+    price: prices[i],                       // ← 追加
+    checked: i === 1,
+    steps: [`券売機で「${name}（${s}）」を押す`]
+  }))
+});
+
+// トッピング用ボタン
+const btn = (name, price) => ({
+  value: name,
+  label: `${name}（+${price}円）`,
+  price,                                    // ← 追加
+  steps: [`「${name}」を押す`]
+});
+
+// コール（増し〜抜きの5段階）
+const amount = (id, label, word) => ({
+  id,
+  type: "radio",
+  label,
+  options: ["増し", "ちょい増し", "普通", "少なめ", "抜き"].map(v => ({
+    value: v,
+    label: v,
+    say: `${word}${v}`,          // 例: ニンニクちょい増し
+    steps: [],                   // 手順には出さず、セリフ欄にまとめる
+    ...(v === "普通" ? { checked: true } : {})
+  }))
+});
+
+
+
 const GUIDE = {
   1: {
     name: "とみ田　雷",
+    priceLabel: "券売機に入れる金額（目安）",
+
+
+    // コールのセリフの組み立て設定
+    callPhrase: {
+      order: ["garlic", "veg", "abura", "chashu", "mayo", "gowa"], // 言う順番
+      separator: "、",
+     omitValues: ["no", "普通"],   // ← 普通とウデを省く  
+       allNormalText: "全部普通",                          // ← 追加
+      allNormalIds: ["garlic", "veg", "abura", "mayo"]    // ← 追加（「全部普通」の判定に使う項目）
+    },
+
     prefLine: { names: "麺の硬さ・味の濃さ・油の量", ids: ["noodleHard", "taste", "oil"] },
     // ユーザーが選ぶ項目
     choices: [
       {
         id: "menu",
         type: "radio",
-        label: "食べたいメニュー",
+        label: "メニュー",
         options: [
-          { value: "tsukemen", label: "つけ麺",   steps: ["券売機で「つけ麺」のボタンを押す"] },
-          { value: "ramen",    label: "ラーメン", steps: ["券売機で「ラーメン」のボタンを押す"] }
+          { value: "rai",         label: "雷そば",       checked: true, steps: [] },
+          { value: "noko",        label: "濃厚雷そば",   steps: [] },
+          { value: "shiru",       label: "汁なしそば",   steps: [] },
+          { value: "ponzu",       label: "ポン酢",       steps: [] },
+          { value: "tsukeYasai",  label: "つけめん野菜", steps: [] },
+          { value: "tsukeSakana", label: "つけめん魚",   steps: [] }
         ]
       },
+
+      // ── 麺の量（選んだメニューのものだけ表示） ──
+      raiSizes("sizeRai",         "rai",         "雷そば",       [920, 980, 1030, 1080, 1180]),
+      raiSizes("sizeNoko",        "noko",        "濃厚雷そば",   [920, 980, 1030, 1080, 1180]),
+      raiSizes("sizeShiru",       "shiru",       "汁なしそば",   [920, 1030, 1080, 1130, 1230]),
+      raiSizes("sizePonzu",       "ponzu",       "ポン酢",       [960, 1010, 1060, 1160, 1260]),
+      raiSizes("sizeTsukeYasai",  "tsukeYasai",  "つけめん野菜", [950, 1000, 1050, 1150, 1250]),
+      raiSizes("sizeTsukeSakana", "tsukeSakana", "つけめん魚",   [950, 1000, 1050, 1150, 1250]),
+
+      // ── チャーシュー増し（麺と一緒に買うときのみ） ──
+      {
+        id: "meat",
+        type: "checkbox",
+        label: "チャーシュー増し（麺と一緒に買うときだけ追加できる）",
+options: [
+  btn("雷マシウデ", 50),
+  btn("豚マシウデ", 120),
+  btn("雷マシバラ", 200),
+  { value: "豚マシバラ", label: "豚マシバラ（+430円）", price: 430,
+    steps: ["「豚マシバラ」(430円)を押す"] },   // ← ここだけ手書きなので price を足す
+  btn("国産トロ豚", 200)
+]
+
+      },
+
+      // ── トッピング ──
       {
         id: "extra",
         type: "checkbox",
-        label: "追加したいもの",
+        label: "トッピング",
         options: [
-          { value: "egg",   label: "味玉",   steps: ["味玉のボタンも一緒に押す"] },
-          { value: "large", label: "大盛り", steps: ["大盛りのボタンがあれば一緒に押す"] }
+          btn("生卵", 60),
+          btn("味玉生卵", 100),
+          btn("半熟玉子", 120),
+          btn("うずら", 120),
+          btn("青唐辛子", 120),
+          btn("チーズ", 120),
+          btn("エビマヨ", 50),
+          btn("玉ねぎ", 50),
+          btn("魚粉", 50),
+          btn("アブラ", 50),
+          btn("野菜マシマシ別皿", 100),
+          btn("ジャークチキン", 160),
+          btn("旨辛ホルモン", 180),
+          btn("辛味（挽肉）", 150),
+          btn("カレー（挽肉）", 150),
+          btn("肉汁柔らか軟骨1個", 100),
+          btn("肉汁柔らか軟骨2個", 200),
+          btn("肉汁柔らか軟骨3個", 300),
+          btn("ナシナシ", 150)
         ]
       },
-      ...prefChoices() 
+
+      // ── ご飯・ドリンク ──
+      {
+        id: "side",
+        type: "checkbox",
+        label: "ご飯・ドリンク",
+        options: [
+          btn("小ライス", 150),
+          btn("ライス", 200),
+          btn("雷飯", 350),
+          btn("卵かけ豚飯", 350),
+          btn("チャーシューご飯", 300),
+          btn("スーパードライ小", 430),
+          btn("黒ウーロン茶", 200)
+        ]
+      },
+
+      // ── 「ニンニク入れますか？」のコール ──
+      amount("garlic", "コール①：ニンニク", "ニンニク"),
+      amount("veg",    "コール②：野菜",     "野菜"),
+      {
+        id: "abura",
+        type: "radio",
+        label: "コール③：アブラ",
+        options: [
+          { value: "普通",   label: "普通",   say: "アブラ普通",   steps: [], checked: true },
+          { value: "少なめ", label: "少なめ", say: "アブラ少なめ", steps: [] }
+        ]
+      },
+      {
+        id: "chashu",
+        type: "radio",
+        label: "コール④：チャーシューの種類",
+        options: [
+          { value: "ウデ", label: "ウデ（赤身が多い）", say: "チャーシューウデ", steps: [], checked: true },
+          { value: "バラ", label: "バラ（脂身が多い）", say: "チャーシューバラ", steps: [] }
+        ]
+      },
+      {
+        id: "mayo",
+        type: "radio",
+        label: "コール⑤：マヨネーズの量（汁なしそば）",
+        showIf: { menu: ["shiru"] },
+        options: [
+          { value: "普通",   label: "普通",   say: "マヨネーズ普通",   steps: [], checked: true },
+          { value: "多め",   label: "多め",   say: "マヨネーズ多め",   steps: [] },
+          { value: "少なめ", label: "少なめ", say: "マヨネーズ少なめ", steps: [] },
+          { value: "なし",   label: "なし",   say: "マヨネーズなし",   steps: [] }
+        ]
+      },
+      {
+        id: "gowa",
+        type: "radio",
+        label: "コール⑥：麺の種類（つけ麺以外）",
+        showIf: { menu: ["rai", "noko", "shiru", "ponzu"] },
+        options: [
+          { value: "no",  label: "普通の麺", steps: [], checked: true },
+          { value: "yes", label: "ゴワボキ麺（超極太・超カタメ）", say: "ゴワボキ麺", steps: [] }
+        ]
+      }
     ],
+
     // 順番に表示する手順（SELECTED の位置に選んだ項目の手順が入る）
     phases: [
-      {
-        title: "① 入店前",
+       {
+        title: "① 食券を買う",
         steps: [
-          "行列の最後尾に並ぶ",
-          "店頭の表示で支払い方法（現金のみかどうか）を確認しておく"
+　　　　　"[[まず並ぶ前に食券機に行く]]",
+          "券売機で食べたいメニューを選ぶ[[(食べきれる量を注文すること）]]",
+          only("sizeRai"), only("sizeNoko"), only("sizeShiru"),
+          only("sizePonzu"), only("sizeTsukeYasai"), only("sizeTsukeSakana"),
+          only("meat"),
+          only("extra"),
+          only("side"),
+          TOTAL_PRICE,                 // ← 追加
+          "食券を取る",
+          "行列の一番最後に並ぶ"
         ]
       },
       {
-        title: "② 食券を買う",
+        title: "② 席に着く",
         steps: [
-          "券売機の前に進む",
-          SELECTED,
-          "表示された金額を確認して食券を購入する",
-          "食券を取り忘れないようにする"
-        ]
-      },
-      {
-        title: "③ 席に着く",
-        steps: [
-          "食券を店員に渡す（カウンターに置く）",
+          "[[席に着く前、並んでいる間や店の外で「ニンニク入れますか？」と聞かれることがある]]",
+          "聞かれたときにすぐ答えられるよう、前もって内容を決めておく",
+          "聞かれたら、下のセリフをそのまま店員に伝える",
+          CALL_PHRASE,
           "案内された席に座る",
-          PREF_LINE
-
+          "[[コールがまだなら、席に着いてから聞かれることもある。同じ内容を答える]]"
         ]
       },
       {
-        title: "④ 食べる",
+        title: "③ 食べる",
         steps: [
           "スープや麺の食べ方は自由。周りの人の迷惑にならないよう静かに食べる",
-          "食べ終わったら器を所定の場所に戻す（店のルールに従う）"
+          "[[会話よりラーメンに集中。食べ終わったらなるべく早く席を立つ]]",
+          "食べ終わったらカウンター席ならカウンター上に器を出す"
         ]
       },
       {
-        title: "⑤ 退店",
+        title: "④ 退店",
         steps: [
           "店員に「ごちそうさまでした」と声をかける",
           "席を立つときは椅子を戻し、荷物を忘れないようにする",
@@ -108,6 +273,17 @@ const GUIDE = {
 
   2: {
     name: "九十九",
+    priceLabel: "券売機に入れる金額（目安）",
+    prices: {
+      menu: {
+        "九十九とんこつラーメン": 880, "醤油とんこつラーメン": 980, "味噌とんこつラーメン": 980,
+        "究チーズラーメン": 1150, "究トマトチーズラーメン": 1230, "究白いチーズラーメン": 1350,
+        "白いチーズつけ麺": 1130, "九十九スペシャル": 1430,
+        "得九十九ラーメン": 1150, "得醤油ラーメン": 1250
+      },
+      extra: { egg: 150, nori: 150, rice: 150, corn: 150, takana: 150 }
+    },
+
     prefLine: { names: "麺の種類・麺の硬さ・味の濃さ", ids: ["noodleType", "noodleHard", "taste"] },
     choices: [
       {
@@ -161,17 +337,17 @@ const GUIDE = {
       {
         title: "① 入店前",
         steps: [
-          "行列の最後尾に並ぶ（【要確認】待機場所・並び方）",
-          "店頭の表示で支払い方法（現金のみかどうか）を確認しておく"
+         "店頭の表示で支払い方法を確認しておく",
+          "行列の最後尾に並ぶ（マップを参考に)"
         ]
       },
       {
         title: "② 食券を買う",
         steps: [
-          "券売機の前に進む（【要確認】並ぶ前に買うか、席に着く直前に買うか）",
+          "券売機の前に進む",
           SELECTED,
-          "トッピングは、11:00〜15:00の無料1品を除き、2品目以降は食券で購入する（口頭では追加できない）",
-          "ネギとピリ辛もやしは卓上にあり無料。食券は不要",
+          "[[トッピングは、11:00〜15:00の無料1品を除き、2品目以降は食券で購入する（口頭では追加できない）]]",
+          TOTAL_PRICE,                 // ← 追加
           "表示された金額を確認して食券を購入する",
           "食券とお釣りを取り忘れないようにする"
         ]
@@ -179,9 +355,9 @@ const GUIDE = {
       {
         title: "③ 席に着く",
         steps: [
-          "食券を店員に渡す（【要確認】カウンターに置くか、手渡しか）",
-          "【11:00〜15:00限定】味玉・海苔・ライス・コーン・ピリ辛高菜のうち1品が無料。食券を渡すときに口頭で伝える",
-          "案内された席に座る",
+          "自由に席に座る",
+          "食券を店員に渡す",
+          "[[【11:00〜15:00限定】味玉・海苔・ライス・コーン・ピリ辛高菜のうち1品が無料。食券を渡すときに口頭で伝える]]",
           PREF_LINE
 
         ]
@@ -191,8 +367,7 @@ const GUIDE = {
         steps: [
           "卓上のネギとピリ辛もやしは無料。食券なしで、好みで自分で入れる",
           "周りの人の迷惑にならないよう、静かに食べる",
-          "【要確認】水・その他の卓上調味料などセルフの作業があれば追記",
-          "食べ終わったら器を所定の場所に戻す（【要確認】返却口の有無）"
+          "食べ終わったら器をカウンター上に出す"
         ]
       },
       {
@@ -206,29 +381,44 @@ const GUIDE = {
     ]
   },
 
-  3: {
+   3: {
     name: "栄昇",
+    priceLabel: "お会計の目安",
+    prices: {
+      menu: { "煮干しらーめん": 750, "あごだしらーめん": 800, "節仕込みらーめん": 800 },
+      size: { "普通": 0, "大盛り": 150, "特盛り": 200 },
+      extra: { "味付玉子": 150, "メンマ盛り": 200, "チャーシュー": 300 }
+    },
+
     choices: [
       {
         id: "menu",
         type: "radio",
         label: "食べたいメニュー",
         options: [
-          { value: "煮干しらーめん", label: "煮干しらーめん", steps: ["店員を呼んで「煮干しらーめん」を注文"] },
-          { value: "あごだしらーめん", label: "あごだしらーめん", steps: ["店員を呼んで「あごだしらーめん」を注文"] },
-          { value: "節仕込みらーめん", label: "節仕込みらーめん", steps: ["店員を呼んで「節仕込みらーめん」を注文"] }
+          { value: "煮干しらーめん",   label: "煮干しらーめん",   steps: ["「煮干しらーめん」と伝える"] },
+          { value: "あごだしらーめん", label: "あごだしらーめん", steps: ["「あごだしらーめん」と伝える"] },
+          { value: "節仕込みらーめん", label: "節仕込みらーめん", steps: ["「節仕込みらーめん」と伝える"] }
+        ]
+      },
+      {
+        id: "size",
+        type: "radio",
+        label: "麺の量",
+        options: [
+          { value: "普通",   label: "普通",   checked: true, steps: [] },
+          { value: "大盛り", label: "大盛り", steps: ["麺の量は「大盛り」と伝える"] },
+          { value: "特盛り", label: "特盛り", steps: ["麺の量は「特盛り」と伝える"] }
         ]
       },
       {
         id: "extra",
         type: "checkbox",
-        label: "追加したいもの",
+        label: "トッピング",
         options: [
-          { value: "麺　大盛り",   label: "麺　大盛り",   steps: ["注文の際に麺のサイズを大盛と伝える"] },
-          { value: "麺　特盛り", label: "麺　特盛り", steps: ["注文の際に麺のサイズを特盛と伝える"] },
-          { value: "味付け卵",   label: "味付玉子",   steps: ["注文の際にトッピングで味玉付けたいと伝える"] },
-          { value: "メンマ盛り", label: "メンマ盛り", steps: ["注文の際にトッピングでメンマ盛りと伝える"] },
-          { value: "チャーシュー",   label: "チャーシュー",   steps: ["注文の際にトッピングでチャーシュー付けたいと伝える"] }
+          { value: "味付玉子",   label: "味付玉子",   steps: ["トッピングは「味付玉子」と伝える"] },
+          { value: "メンマ盛り", label: "メンマ盛り", steps: ["トッピングは「メンマ盛り」と伝える"] },
+          { value: "チャーシュー", label: "チャーシュー", steps: ["トッピングは「チャーシュー」と伝える"] }
         ]
       }
     ],
@@ -236,40 +426,38 @@ const GUIDE = {
       {
         title: "① 入店前",
         steps: [
-          "行列の最後尾に並ぶ（マップを参考に）",
-          "現金払いであることを確認する"
+          "現金の持ち合わせがあることを確認する",
+          "行列の最後尾に並ぶ（マップを参考に）"
         ]
       },
       {
-        title: "② 食券を買う",
+        title: "② 席に着く",
         steps: [
-          "券売機の前に進む",
+          "[[食券機はない。注文は口頭]]",
+          "案内された席に座る"
+        ]
+      },
+      {
+        title: "③ 注文する",
+        steps: [
+          "メニューを見て、注文が決まったら店員に声をかける",
           SELECTED,
-          "表示された金額を確認して食券を購入する",
-          "食券とお釣りを取り忘れないようにする"
-        ]
-      },
-      {
-        title: "③ 席に着く",
-        steps: [
-　　　　　"座る前に給水機で水コップを用意",
-          "空いている席に座る（上着を着てたら後ろのハンガーに掛ける",
-          "食券をカウンター越しに店員に渡す",
-          "「お好みは？」と聞かれたら調理場奥にある看板を参考にしながら味・麺・脂の好みを言う"
+          "[[注文はまとめて一度に言う]]"
         ]
       },
       {
         title: "④ 食べる",
         steps: [
           "周りの人の迷惑にならないよう、静かに食べる",
-          "ニンニクと豆板醤は卓上にある。水もカウンター上に設置",
-          "食べ終わったら器をそのままにする"
+          "食べ終わったら器をカウンター上に置く"
         ]
       },
       {
         title: "⑤ 退店",
         steps: [
           "店員に「ごちそうさまでした」と声をかける",
+          "[[会計は、席で払う]]",
+          TOTAL_PRICE,                 // ← 追加
           "席を立つときは椅子を戻し、荷物を忘れないようにする",
           "出口付近で立ち止まらず、次のお客さんの邪魔にならないように出る"
         ]
@@ -277,8 +465,29 @@ const GUIDE = {
     ]
   },
 
+
   4: {
     name: "武蔵家　本八幡店",
+    priceLabel: "券売機に入れる金額（目安）",
+    prices: {
+      menu: {
+        "味玉ラーメン": 950, "九条ネギラーメン": 1000, "岩のりラーメン": 1000,
+        "ラーメン": 850, "チャーシューメン": 1150, "MAXラーメン": 1250
+      },
+      size: { "並": 0, "中": 100, "大": 200 },
+      extra: {
+        "ほうれん草": 150, "九条ネギ": 150, "味付卵": 100, "岩のり": 150,
+        "坂のり5枚": 150, "チャーシュー": 300,
+        "キャベツ": 100, "鶏チャーシュー3枚": 200, "バラチャーシュー": 300,
+        "白髪ネギ": 150, "辛ネギ": 150, "メンマ": 100
+      }
+    },
+    // 食券ではなく口頭で頼み、別に料金を渡す項目
+    oralPay: {
+      extra: ["キャベツ", "鶏チャーシュー3枚", "味付け卵", "メンマ盛り",
+              "バラチャーシュー", "白髪ネギ", "辛ネギ", "メンマ"]
+    },
+
     prefLine: { names: "麺の硬さ・味の濃さ・油の量", ids: ["noodleHard", "taste", "oil"] },
     choices: [
       {
@@ -340,6 +549,7 @@ const GUIDE = {
         steps: [
           "券売機の前に進む",
           SELECTED,
+          TOTAL_PRICE,                 // ← 追加
           "表示された金額を確認して食券を購入する",
           "食券とお釣りを取り忘れないようにする"
         ]
@@ -377,6 +587,20 @@ const GUIDE = {
 
 5: {
     name: "戯拉戯拉 船橋本店",   // ← 既存の name に合わせてください
+    priceLabel: "券売機に入れる金額（目安）",
+    prices: {
+      menu: {
+        tokusei: 1100, ramen: 900, bara: 1250, shio: 900, akakuro: 950,
+        tsuke: 990, tokuTsuke: 1190, baraTsuke: 1340
+      },
+      size: { "普通": 0, "大盛": 100, "特盛": 190 },
+      extra: {
+        "味玉": 100, "ほうれん草": 150, "ネギ": 100, "きくらげ": 100, "のり5枚": 70,
+        "特製トッピング": 280, "チャーシュー": 280, "極太バラ肉": 380
+      },
+      side: { "ご飯": 130, "チャーシューご飯": 250, "ビール": 350 }
+    },
+
 
     // ボタン名の組み立て： こってり + 特製ら～麺 + 白 → 「こってり特製ら～麺白」
     orderLine: {
@@ -505,6 +729,7 @@ const GUIDE = {
           "券売機の前に進む",
           ORDER_LINE,
           only("size", "extra", "side"),
+          TOTAL_PRICE,                 // ← 追加
           "表示された金額を確認して食券を購入する",
           "食券とお釣りを取り忘れないようにする"
         ]
@@ -539,12 +764,19 @@ const GUIDE = {
 
   6: {
     name: "らぁめん豚　よしの",
+    priceLabel: "券売機に入れる金額（目安）",
+    prices: {
+      menu: { "小らぁめん": 850, "豚らぁめん": 1050, "大らぁめん": 1000, "豚大らぁめん": 1200 },
+      shirunashi: { "shirunashi": 100 },
+      extra: { "生卵": 120, "豚増し": 200 }
+    },
+
 
     // コールのセリフの組み立て設定
     callPhrase: {
       order: ["callYasai", "callNinniku", "callAbura", "callKarame"], // 言う順番
       separator: "、",       // 項目のあいだの区切り（"" にすると続けて表示）
-      omitValues: []         // 例: ["普通"] にすると「普通」の項目をセリフから省く
+      omitValues: ["普通"]         // 例: ["普通"] にすると「普通」の項目をセリフから省く
     },
 
     choices: [
@@ -636,6 +868,7 @@ const GUIDE = {
         steps: [
           "最初に食べたいラーメン、トッピングの食券を買う",
           only("menu", "shirunashi", "extra"),
+          TOTAL_PRICE,                 // ← 追加
           "購入したら店沿いに沿って行列の最後尾に並ぶ"
         ]
       },
@@ -644,7 +877,7 @@ const GUIDE = {
         steps: [
           "[[案内はない]]ので、客が出たらその席に座る",
           "食券をカウンター越し、もしくは手渡しで渡す",
-          "麺の硬さや味の濃さを聞かれたら答える（聞かれなければそのまま）",
+          "麺の硬さや味の濃さを聞かれたら答える",
           only("katasa")
         ]
       },
@@ -661,8 +894,8 @@ const GUIDE = {
         title: "④ 食べる",
         steps: [
           "周りの人の迷惑にならないよう、静かに食べる",
-          "【要確認】水・薬味・卓上調味料などセルフの作業があれば追記",
-          "食べ終わったら器を所定の場所に戻す（【要確認】返却口の有無）"
+          "ニンニクと刻み玉ねぎは卓上で好きな分入れる",
+          "食べ終わったら器をカウンター上に置く"
         ]
       },
       {
@@ -825,13 +1058,40 @@ function renderGuide(storeId, mount) {
     const omit = cfg.omitValues || [];
     const sep = cfg.separator != null ? cfg.separator : "、";
     const parts = [];
+
+    // 指定した項目がすべて「普通」なら、先頭に「全部普通」を入れる
+    const ids = cfg.allNormalIds || [];
+    if (cfg.allNormalText && ids.length > 0) {
+      const allNormal = ids.every(cid => {
+        const x = inputs.find(i => i.cid === cid && i.inp.checked && i.box.on);
+        return !x || x.opt.value === "普通";
+      });
+      if (allNormal) parts.push(cfg.allNormalText);
+    }
+
     (cfg.order || []).forEach(cid => {
-      const x = inputs.find(i => i.cid === cid && i.inp.checked);
+      const x = inputs.find(i => i.cid === cid && i.inp.checked && i.box.on);
       if (!x) return;
       if (omit.includes(x.opt.value)) return;
       parts.push(x.opt.say || x.opt.label);
     });
     return parts.join(sep);
+  }
+
+  // 選んだ項目の金額を合計する
+  // 価格は「選択肢の price」か「店の prices[項目id][値]」から取る
+  function calcPrice() {
+    let ticket = 0, oral = 0;
+    inputs.forEach(x => {
+      if (!x.inp.checked || !x.box.on) return;
+      const p = (x.opt.price != null)
+        ? x.opt.price
+        : (g.prices && g.prices[x.cid] ? g.prices[x.cid][x.opt.value] : undefined);
+      if (typeof p !== "number") return;
+      const isOral = g.oralPay && g.oralPay[x.cid] && g.oralPay[x.cid].includes(x.opt.value);
+      if (isOral) oral += p; else ticket += p;
+    });
+    return { ticket, oral };
   }
 
   function update() {
@@ -880,6 +1140,22 @@ function renderGuide(storeId, mount) {
           ol.appendChild(li);
           return;
         }
+
+        // 合計金額の欄
+        if (s === TOTAL_PRICE) {
+          const { ticket, oral } = calcPrice();
+          if (ticket + oral === 0) return;
+          const li = el("li", "guide-price");
+          li.appendChild(el("div", "guide-price-label", g.priceLabel || "金額の目安"));
+          li.appendChild(el("div", "guide-price-amount", `${ticket.toLocaleString()}円`));
+          if (oral > 0) {
+            li.appendChild(el("div", "guide-price-sub",
+              `＋ 口頭注文の分 ${oral.toLocaleString()}円（食券を渡すときに別で払う）`));
+          }
+          ol.appendChild(li);
+          return;
+        }
+
 
         // 好みの1行（麺の硬さ・味の濃さ・油の量など）
         if (s === PREF_LINE) {
@@ -987,6 +1263,10 @@ const NOTICES = {
 　　　　 "食事に出たチリ紙は出入口のゴミ箱に",
 　　　　 "食べ終わったらカウンターの上に置かずそのまま"],
   // 2: [],
+　　　  1: ["ミニサイズでも量が多いので注意！！",
+　　　　　　"「ニンニク入れますか？」と聞かれたら、ニンニク・野菜・アブラ・チャーシューをまとめて答える",
+            "なるべく料理を食べることに集中"],
+
 };
 
 function renderNotice() {

@@ -709,6 +709,18 @@ body.rv-lock{overflow:hidden}
   background: linear-gradient(135deg, #c8501e, #e8791f);
   color: #fff;
 }
+.guide-price {
+  list-style: none;
+  margin: .6rem 0;
+  padding: .7rem .9rem;
+  border: 2px solid #f0b400;
+  border-radius: 8px;
+  background: #fff8e1;
+}
+.guide-price-label  { font-size: .85rem; color: #666; }
+.guide-price-amount { font-size: 1.6rem; font-weight: bold; }
+.guide-price-sub    { font-size: .9rem; margin-top: .2rem; }
+
 .guide-callphrase-label {
   font-size: 12px;
   font-weight: 700;
