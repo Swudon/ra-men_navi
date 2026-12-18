@@ -171,7 +171,7 @@ section{padding:80px 24px}
 .feat span{font-size:13px;color:var(--muted)}
 
 /* 不安から探す */
-.anx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.anx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .anx{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;transition:.2s}
 .anx:hover{border-color:var(--red);transform:translateY(-3px)}
 .anx .q{font-weight:bold;font-size:17px;margin-bottom:6px}
@@ -1035,3 +1035,74 @@ html[data-theme="light"] .hero-bg{
 
 /* 文字は膜より手前に */
 .hero .inner, .vtext{ z-index:1; }
+
+/* ===== 右下の「ガイドへ」丸ボタン ===== */
+.guide-fab{
+  position:fixed;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:60;
+  width:76px; height:76px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px;
+  padding:0;
+  border:3px solid #fff;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff6a2b,#e53935);
+  color:#fff;
+  font:inherit; font-size:12px; font-weight:800; line-height:1.2;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.4);
+  animation:fab-pulse 2.4s ease-in-out infinite;
+}
+.guide-fab[hidden]{display:none}
+.guide-fab-icon{font-size:24px;line-height:1}
+.guide-fab:active{transform:scale(.94)}
+
+@keyframes fab-pulse{
+  0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.4), 0 0 0 0 rgba(255,106,43,.55)}
+  50%{box-shadow:0 6px 16px rgba(0,0,0,.4), 0 0 0 12px rgba(255,106,43,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .guide-fab{animation:none}
+}
+
+/* ライトモードでは縁を濃い色に（白だと背景に溶ける） */
+html[data-theme="light"] .guide-fab{
+  border-color:#faf5ea;
+  box-shadow:0 6px 16px rgba(80,50,20,.35);
+}
+
+/* 評価後の「ホームに戻ります」 */
+.rv-card .rv-redirect{
+  margin:14px 0 0;
+  font-size:13px;
+  color:#555;
+}
+.rv-card .rv-redirect a{
+  color:#c25a00;
+  font-weight:700;
+}
+
+/* ===== 近いところを探す：結果欄 ===== */
+.near-result{
+  margin-top:16px;
+  padding:16px;
+  border:1px solid rgba(128,128,128,.35);
+  border-radius:12px;
+  background:var(--panel, rgba(255,255,255,.05));
+}
+.near-head{ font-weight:700; margin-bottom:10px; }
+.near-msg{ margin:0; }
+.near-list{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.near-item{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:12px 14px;
+  border:1px solid rgba(128,128,128,.3);
+  border-radius:10px;
+  color:inherit; text-decoration:none;
+}
+.near-item:hover{ border-color:#d33; }
+.near-name{ font-weight:700; }
+.near-meta{ font-size:.9em; opacity:.8; white-space:nowrap; }
+.near-note{ margin:10px 0 0; font-size:.8em; opacity:.7; }

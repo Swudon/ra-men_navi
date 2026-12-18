@@ -8,6 +8,8 @@ const CALL_PHRASE = "__CALL_PHRASE__";
 // ===== 好み選択の共通部品（麺の硬さ・味の濃さ・油の量・麺の種類） =====
 // 手順は個別には出さず、PREF_LINE の1行にまとめて表示する
 const PREF_LINE = "__PREF_LINE__";
+// 選んだ項目をつなげて「ボタン名」1行にする印（店の orderLine 設定を使う）
+const ORDER_LINE = "__ORDER_LINE__";
 
 const makeRadio = (id, label, values, defaultValue) => ({
   id,
@@ -57,7 +59,7 @@ const GUIDE = {
           { value: "large", label: "大盛り", steps: ["大盛りのボタンがあれば一緒に押す"] }
         ]
       },
-      prefChoices() 
+      ...prefChoices() 
     ],
     // 順番に表示する手順（SELECTED の位置に選んだ項目の手順が入る）
     phases: [
@@ -222,8 +224,8 @@ const GUIDE = {
         type: "checkbox",
         label: "追加したいもの",
         options: [
-          { value: "麺",   label: "麺　大盛り",   steps: ["注文の際に麺のサイズを大盛と伝える"] },
-          { value: "麺", label: "麺　特盛り", steps: ["注文の際に麺のサイズを特盛と伝える"] },
+          { value: "麺　大盛り",   label: "麺　大盛り",   steps: ["注文の際に麺のサイズを大盛と伝える"] },
+          { value: "麺　特盛り", label: "麺　特盛り", steps: ["注文の際に麺のサイズを特盛と伝える"] },
           { value: "味付け卵",   label: "味付玉子",   steps: ["注文の際にトッピングで味玉付けたいと伝える"] },
           { value: "メンマ盛り", label: "メンマ盛り", steps: ["注文の際にトッピングでメンマ盛りと伝える"] },
           { value: "チャーシュー",   label: "チャーシュー",   steps: ["注文の際にトッピングでチャーシュー付けたいと伝える"] }
@@ -359,6 +361,168 @@ const GUIDE = {
           "周りの人の迷惑にならないよう、静かに食べる",
           "ニンニクと豆板醤は卓上にある。水もカウンター上に設置",
           "[[食べ終わったら器をそのままにする]]"
+        ]
+      },
+      {
+        title: "⑤ 退店",
+        steps: [
+          "店員に「ごちそうさまでした」と声をかける",
+          "席を立つときは椅子を戻し、荷物を忘れないようにする",
+　　　　　"[[食事でチリ紙が出たら出口近くのごみ箱に捨てる]]",
+          "出口付近で立ち止まらず、次のお客さんの邪魔にならないように出る"
+        ]
+      }
+    ]
+  },
+
+5: {
+    name: "戯拉戯拉 船橋本店",   // ← 既存の name に合わせてください
+
+    // ボタン名の組み立て： こってり + 特製ら～麺 + 白 → 「こってり特製ら～麺白」
+    orderLine: {
+      ids: ["richness", "menu", "color", "colorTsuke"],
+      separator: "",
+      text: "券売機で「{name}」のボタンを押す"
+    },
+
+    choices: [
+      {
+        id: "menu",
+        type: "radio",
+        label: "食べたいメニュー",
+        options: [
+          { value: "tokusei",   label: "特製ら～麺",       steps: [] },
+          { value: "ramen",     label: "ら～麺",           steps: [] },
+          { value: "bara",      label: "バラら～麺",       steps: [] },
+          { value: "shio",      label: "塩とんこつ",       steps: [] },
+          { value: "akakuro",   label: "赤黒ら～麺",       steps: [] },
+          { value: "tsuke",     label: "つけ麺",           steps: [] },
+          { value: "tokuTsuke", label: "特製つけ麺",       steps: [] },
+          { value: "baraTsuke", label: "極太バラつけ麺",   steps: [] }
+        ]
+      },
+      {
+        id: "richness",
+        type: "radio",
+        label: "こってり／あっさり",
+        showIf: { menu: ["tokusei", "ramen", "bara", "shio", "akakuro"] },
+        options: [
+          { value: "こってり", label: "こってり", steps: [] },
+          { value: "あっさり", label: "あっさり", steps: [] }
+        ]
+      },
+      {
+        id: "color",
+        type: "radio",
+        label: "味の種類（白・黒・赤・背脂）",
+        showIf: { menu: ["tokusei", "ramen", "bara"] },
+        options: [
+          { value: "白",   label: "白",   steps: [] },
+          { value: "黒",   label: "黒",   steps: [] },
+          { value: "赤",   label: "赤",   steps: [] },
+          { value: "背脂", label: "背脂", steps: [] }
+        ]
+      },
+      {
+        id: "colorTsuke",
+        type: "radio",
+        label: "味の種類（白・黒・赤）",
+        showIf: { menu: ["tsuke", "tokuTsuke", "baraTsuke"] },
+        options: [
+          { value: "白", label: "白", steps: [] },
+          { value: "黒", label: "黒", steps: [] },
+          { value: "赤", label: "赤", steps: [] }
+        ]
+      },
+
+      {
+        id: "freeLarge",
+        type: "radio",
+        label: "麺の量（平日15時までのラーメンは無料で大盛りにできる）",
+        showIf: { menu: ["tokusei", "ramen", "bara", "shio", "akakuro"] },
+        options: [
+          {
+            value: "no",
+            label: "普通盛り（15時以降・土日祝など）",
+            checked: true,
+            steps: ["[[麺の量を聞かれたら「普通で」と答える（聞かれるのは平日15時までのラーメンのみ）]]"]
+          },
+          {
+            value: "yes",
+            label: "無料で大盛りにする（平日15時まで）",
+            steps: ["[[平日15時まで限定]] 麺の量を聞かれたら「大盛りで」と答える（無料）"]
+          }
+        ]
+      },
+
+      {
+        id: "size",
+        type: "radio",
+        label: "麺の量",
+        options: [
+          { value: "普通", label: "普通", steps: [] },
+          { value: "大盛", label: "大盛", steps: ["券売機で「大盛」のボタンも一緒に押す（有料）"] },
+          { value: "特盛", label: "特盛", steps: ["券売機で「特盛」のボタンも一緒に押す（有料）"] }
+        ]
+      },
+      {
+        id: "extra",
+        type: "checkbox",
+        label: "追加トッピング",
+        options: [
+          { value: "味玉",             label: "味玉",               steps: ["券売機で「味玉」のボタンも一緒に押す（有料）"] },
+          { value: "ほうれん草",       label: "ほうれん草",         steps: ["券売機で「ほうれん草」のボタンも一緒に押す（有料）"] },
+          { value: "ネギ",             label: "ネギ",               steps: ["券売機で「ネギ」のボタンも一緒に押す（有料）"] },
+          { value: "きくらげ",         label: "きくらげ",           steps: ["券売機で「きくらげ」のボタンも一緒に押す（有料）"] },
+          { value: "のり5枚",          label: "のり5枚",            steps: ["券売機で「のり5枚」のボタンも一緒に押す（有料）"] },
+          { value: "特製トッピング",   label: "特製トッピング",     steps: ["券売機で「特製トッピング」のボタンも一緒に押す（有料）"] },
+          { value: "チャーシュー",     label: "チャーシュートッピング", steps: ["券売機で「チャーシュートッピング」のボタンも一緒に押す（有料）"] },
+          { value: "極太バラ肉",       label: "極太バラ肉",         steps: ["券売機で「極太バラ肉」のボタンも一緒に押す（有料）"] }
+        ]
+      },
+      {
+        id: "side",
+        type: "checkbox",
+        label: "ご飯・ドリンク",
+        options: [
+          { value: "ご飯",             label: "ご飯",               steps: ["券売機で「ご飯」のボタンも一緒に押す"] },
+          { value: "チャーシューご飯", label: "チャーシューのせご飯", steps: ["券売機で「チャーシューのせご飯」のボタンも一緒に押す"] },
+          { value: "ビール",           label: "ビール",             steps: ["券売機で「ビール」のボタンも一緒に押す"] }
+        ]
+      }
+    ],
+    phases: [
+      {
+        title: "① 入店前",
+        steps: [
+          "現金の持ち合わせがあることを確認する",
+          "行列の最後尾に並ぶ（マップを参考に）"
+        ]
+      },
+      {
+        title: "② 食券を買う",
+        steps: [
+          "券売機の前に進む",
+          ORDER_LINE,
+          only("size", "extra", "side"),
+          "表示された金額を確認して食券を購入する",
+          "食券とお釣りを取り忘れないようにする"
+        ]
+      },
+      {
+        title: "③ 席に着く",
+        steps: [
+          "案内された席に座る",
+          "食券を店員に渡す",
+         only("freeLarge")
+        ]
+      },
+      {
+        title: "④ 食べる",
+        steps: [
+          "周りの人の迷惑にならないよう、静かに食べる",
+          "ニンニクとコショウは卓上にある。水もカウンター上に設置",
+          "食べ終わったら器をカウンター上に出す"
         ]
       },
       {
@@ -557,9 +721,12 @@ function renderGuide(storeId, mount) {
   // ---- 選択フォーム ----
   const form = el("div", "guide-form");
   const inputs = []; // { inp, steps, cid(項目id), opt(選択肢データ) }
+  const choiceBoxes = []; 
 
   (g.choices || []).forEach((c, ci) => {
     const fs = el("fieldset", "guide-choice");
+    const box = { fs, showIf: c.showIf, on: true };          // ← 追加
+    choiceBoxes.push(box);  
     fs.appendChild(el("legend", "", c.label || ""));
     const wrap = el("div", "guide-options");
     const opts = c.options || [];
@@ -577,7 +744,7 @@ function renderGuide(storeId, mount) {
       } else {
         inp.checked = !!o.checked;
       }
-      inputs.push({ inp, steps: o.steps || [], cid: c.id, opt: o });
+      inputs.push({ inp, steps: o.steps || [], cid: c.id, opt: o, box });
 
       const span = el("span", "guide-opt-label");
       setRichText(span, o.label);
@@ -623,11 +790,30 @@ function renderGuide(storeId, mount) {
     prog.hidden = total === 0;
   }
 
+  // showIf の条件に合うか（例: { menu: ["tsuke","tokuTsuke"] }）
+  function isShown(cond) {
+    if (!cond) return true;
+    return Object.keys(cond).every(cid => {
+      const x = inputs.find(i => i.cid === cid && i.inp.checked);
+      return !!x && cond[cid].includes(x.opt.value);
+    });
+  }
+
+  // 条件に合わない項目を隠す
+  function syncChoices() {
+    choiceBoxes.forEach(b => {
+      b.on = isShown(b.showIf);
+      b.fs.style.display = b.on ? "" : "none";
+    });
+  }
+
+
   // 選択中の項目の手順を集める（ids を渡すとその項目だけ）
   function collectSteps(ids) {
     const out = [];
     inputs.forEach(x => {
       if (!x.inp.checked) return;
+      if (!x.box.on) return;   
       if (ids && !ids.includes(x.cid)) return;
       out.push(...x.steps);
     });
@@ -649,6 +835,7 @@ function renderGuide(storeId, mount) {
   }
 
   function update() {
+    syncChoices();  
     result.innerHTML = "";
 
     // 手順1行を作る（チェックは key で保持）。boxes にその区間のチェックボックスを溜める
@@ -704,6 +891,20 @@ function renderGuide(storeId, mount) {
           addStep(ol, `${g.prefLine.names}を聞かれたら${vals}と答える`, `${pi}:pref`, boxes);
           return;
         }
+
+        // 選んだ項目をつなげたボタン名の1行（orderLine の設定を使う）
+        if (s === ORDER_LINE) {
+          if (!g.orderLine) return;
+          const name = g.orderLine.ids.map(cid => {
+            const x = inputs.find(i => i.cid === cid && i.inp.checked && i.box.on);
+            return x ? (x.opt.say || x.opt.label) : "";
+          }).join(g.orderLine.separator || "");
+          if (!name) return;
+          const tpl = g.orderLine.text || "券売機で「{name}」のボタンを押す";
+          addStep(ol, tpl.replace("{name}", name), `${pi}:order`, boxes);
+          return;
+        }
+
 
         // 選んだ項目の手順の差し込み
         const isSel = s.startsWith(SELECTED);
@@ -779,6 +980,9 @@ const NOTICES = {
     "コールのときは「普通」も省略せず言う",
     "営業時間が変更になる場合あり。来店前に店頭の表示を確認"
   ],
+  5: ["平日15時までのラーメンは、食券を渡すときに麺大盛り(無料)を選べる",
+      "食事に出たチリ紙は出入口のゴミ箱に"
+],
   4: ["味薄めでも普通のラーメン屋くらいの濃さ",
 　　　　 "食事に出たチリ紙は出入口のゴミ箱に",
 　　　　 "食べ終わったらカウンターの上に置かずそのまま"],

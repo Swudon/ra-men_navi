@@ -26,7 +26,7 @@ const stores = [
     tip:"チャーシューが特徴的！" },
 
   { id:5, name:"戯拉戯拉 西船橋本店", type:"家系", address:"千葉県船橋市西船5-3-10", lat:35.710883722973406, lng:139.95637420668575, emoji:"🍜", image:"images/shop5-1.jpg",
-    entry:3, queue:5, order:"食券制", regular:"普通",
+    entry:3, queue:4, order:"食券制", regular:"普通",
     rules:["食券機で基本メニューを選ぶ","席に着いたら食券を店員さんへ"],
     seats:"カウンター席のみ", atmosphere:"落ち着いた雰囲気",
     tip:"特徴的な4種のこってり系を味わえる！" },

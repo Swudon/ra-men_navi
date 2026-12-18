@@ -91,8 +91,12 @@
       <a class="anx" href="#gallery" data-ease="order">
         <div class="q">🎫 食券制のお店</div>
         <div class="a">注文がシンプルな店に絞る →</div>
+      <a class="anx" href="#near-result" data-near="1">
+        <div class="q">📍 近いところを探す</div>
+        <div class="a">現在地から1km以内のお店を表示 →</div>
       </a>
-    </div>
+    </div><!-- /.anx-grid -->
+    <div id="near-result" class="near-result" hidden aria-live="polite"></div>
   </div>
 </section>
 
@@ -295,6 +299,8 @@
 })();
 </script>
 <script src="hero-slideshow.js"></script>
+
+<script src="nearby.js" defer></script>
 
 </body>
 </html>
